@@ -1,4 +1,5 @@
 import {DEFAULT_CARD_FONT_SIZE,DEFAULT_CARD_FOOTER} from './cardPdfDesign.js';
+import OnlineImageOutlet from './OnlineImageOutlet.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import * as htmlToImage from 'html-to-image';
@@ -362,6 +363,14 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
               </div>
             )}
           </div>
+
+          <OnlineImageOutlet onImport={data => {
+            applyRows([data.headers, ...data.rows], true);
+            setUseFirstRowHeader(true);
+            setFileName(`${data.platform} · ${data.examTitle}`);
+            setBrand(current => ({...current, title: data.examTitle, exam: data.examTitle, batch: data.courseTitle}));
+            setPdfStatus('');
+          }} />
 
           <EditorSection title="Header" icon={<Award size={17} />}>
             <TextInput label="Main title" value={brand.title} onChange={(title) => setBrand({ ...brand, title })} />

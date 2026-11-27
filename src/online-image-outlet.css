@@ -1,0 +1,17 @@
+.online-image-outlet h2 { font-size: 19px; margin: 0 0 8px; color: #a5f3fc; }
+.online-image-outlet p, .online-image-outlet small { color: #94a3b8; font-size: 13px; overflow-wrap: anywhere; }
+.online-image-outlet fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; display: grid; gap: 12px; }
+.online-image-outlet label { display: grid; gap: 6px; font-size: 13px; color: #cbd5e1; }
+.online-image-outlet input, .online-image-outlet select { width: 100%; min-width: 0; padding: 10px; border: 1px solid #334155; border-radius: 8px; background: #111827; color: #f1f5f9; }
+.online-image-outlet details { border: 1px solid #334155; border-radius: 8px; padding: 10px; }
+.online-image-outlet details label { margin: 12px 0; }
+.online-image-outlet summary { cursor: pointer; color: #cbd5e1; font-size: 14px; }
+.online-image-outlet .online-connected { color: #86efac; }
+.online-image-outlet .online-warning { color: #fcd34d; }
+.online-image-outlet .online-error { color: #fda4af; }
+.online-image-outlet button:disabled { opacity: .5; cursor: wait; }
+.online-preview { max-width: 100%; overflow-x: auto; border: 1px solid #334155; border-radius: 8px; }
+.online-preview table { font-size: 12px; border-collapse: collapse; width: 100%; }
+.online-preview th, .online-preview td { padding: 8px; text-align: left; border-bottom: 1px solid #334155; white-space: nowrap; }
+.online-preview th { color: #0f172a; background: #a5f3fc; }
+.online-preview td { color: #e2e8f0; background: #111827; }
