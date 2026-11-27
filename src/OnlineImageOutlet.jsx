@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {CloudDownload, Link2} from 'lucide-react';
 import {onlineImageData} from './onlineImageData.js';
 import './online-image-outlet.css';
 
@@ -71,20 +72,20 @@ export default function OnlineImageOutlet({onImport}) {
   const missing = result?.filter(row => !row[identifier]).length || 0;
 
   return <section className="control-panel online-image-outlet" aria-label="Online LMS result import">
-    <h2>Import online exam results</h2>
-    <p>LMS marks, rank and order are kept as supplied.</p>
+    <div className="online-outlet-heading"><div className="online-outlet-title"><span className="online-outlet-icon"><CloudDownload size={22} /></span><div><h2>Import from your LMS</h2><p>Choose an exam and bring its results straight into your design.</p></div></div><span className="online-outlet-status"><span />{catalog ? 'Connected' : 'Ready to connect'}</span></div>
     <fieldset disabled={!!busy}>
-      <label>Platform<select value={platform} onChange={event => {
-        setPlatform(event.target.value); setCredential(''); resetConnection();
-      }}>{Object.entries(platforms).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}</select></label>
-      <details><summary>Connection settings</summary>
+      <div className="online-connect-row">
+      <div className="online-platforms" role="group" aria-label="LMS platform">{Object.entries(platforms).map(([id, item]) => <button key={id} aria-pressed={platform === id} className={platform === id ? 'online-platform-active' : ''} onClick={() => {setPlatform(id); setCredential(''); resetConnection();}}>{item.name}</button>)}</div>
+      <button className="primary-button online-connect-button" onClick={() => connect()}><Link2 size={16} />{busy === 'connect' ? 'Connecting…' : catalog ? 'Refresh connection' : 'Connect & load exams'}</button>
+      </div>
+      <details className="online-settings"><summary>Connection settings</summary>
         <label>ResultFlow connection key<input type="password" autoComplete="off" value={connectionKey} onChange={event => {setConnectionKey(event.target.value); resetConnection();}} placeholder="For server-configured LMS credentials" /></label>
         <label>{platform === 'chemshifu' ? 'Session cookies' : 'Admin token'}<input type="password" autoComplete="off" value={credential} onChange={event => {setCredential(event.target.value); resetConnection();}} placeholder={platforms[platform].hint} /></label>
         <small>Use your connection key or paste LMS credentials. Credentials stay in this tab’s memory until reload.</small>
       </details>
-      <button className="secondary-button w-full" onClick={() => connect()}>{busy === 'connect' ? 'Connecting…' : catalog ? 'Refresh connection' : 'Connect & load exams'}</button>
       {catalog && <>
         <p className="online-connected" role="status">Connected{catalog.manager ? ` · ${catalog.manager}` : ''} · {catalog.exams.length} exams</p>
+        <div className="online-exam-fields">
         <label>Course<select value={courseId} onChange={event => connect(event.target.value)}>
           <option value="">All available courses</option>
           {catalog.courses.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
@@ -93,7 +94,8 @@ export default function OnlineImageOutlet({onImport}) {
           setExamId(event.target.value); setFormat(catalog.exams.find(exam => exam.id === event.target.value)?.format || 'MCQ'); setResult(null); setNotice('');
         }}><option value="">Select exam</option>{catalog.exams.map(exam => <option key={exam.id} value={exam.id}>{exam.title}</option>)}</select></label>
         {platform === 'apar' && <label>Exam format<select value={format} onChange={event => {setFormat(event.target.value); setResult(null); setNotice('');}}><option>MCQ</option><option>Written</option></select></label>}
-        <button className="secondary-button w-full" disabled={!examId} onClick={fetchResults}>{busy === 'results' ? 'Fetching results…' : 'Fetch result preview'}</button>
+        </div>
+        <button className="secondary-button online-fetch-button" disabled={!examId} onClick={fetchResults}>{busy === 'results' ? 'Fetching results…' : 'Fetch result preview'}</button>
       </>}
       {preview && <>
         <label>Display identifier<select value={identifier} onChange={event => setIdentifier(event.target.value)}><option value="roll">Roll</option><option value="studentId">Student ID</option><option value="phone">Phone</option></select></label>

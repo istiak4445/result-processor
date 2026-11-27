@@ -334,19 +334,19 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
   };
 
   return (
-    <div className="image-maker-shell min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_34%),linear-gradient(135deg,#040716,#09111f_48%,#02030a)] text-slate-100">
-      <div className="mx-auto flex w-full max-w-[1780px] flex-col gap-5 px-4 py-5 lg:flex-row lg:px-6">
-        <aside className="w-full space-y-4 lg:sticky lg:top-5 lg:max-h-[calc(100vh-40px)] lg:w-[410px] lg:overflow-y-auto lg:pr-1 hide-scrollbar">
-          <div className="control-panel">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-cyan-300 text-slate-950">
-                <FileSpreadsheet size={23} />
-              </div>
-              <div>
-                <h1 className="text-xl font-black tracking-tight">ChemShifu Result Image Maker</h1>
-                <p className="text-sm text-slate-400">Upload, polish, split, and export post-ready result cards.</p>
-              </div>
-            </div>
+    <div className="image-maker-shell">
+      <div className="image-maker-frame">
+        <header className="image-maker-heading">
+          <div className="image-maker-heading-main"><span className="image-maker-logo"><FileSpreadsheet size={25} /></span><div>
+            <h1>Result Image Maker</h1>
+            <p>Choose your results, style your cards, and export.</p>
+          </div></div>
+          <span className="image-maker-studio-label">CHEMSHIFU DESIGN STUDIO</span>
+        </header>
+        <div className="image-maker-sources">
+          <section className="control-panel image-file-source">
+            <h2>Upload a result sheet</h2>
+            <p>Bring your Excel or CSV results into the editor.</p>
             <label className="secondary-button w-full cursor-pointer">
               <Upload size={17} />
               Upload Excel or CSV
@@ -362,8 +362,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
                 This table has many visible columns. Hide a few columns or reduce font size for a cleaner export.
               </div>
             )}
-          </div>
-
+          </section>
           <OnlineImageOutlet onImport={data => {
             applyRows([data.headers, ...data.rows], true);
             setUseFirstRowHeader(true);
@@ -372,6 +371,9 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
             setPdfStatus('');
           }} />
 
+        </div>
+        <div className="image-maker-editor">
+        <aside className="image-maker-controls space-y-4 hide-scrollbar">
           <EditorSection title="Header" icon={<Award size={17} />}>
             <TextInput label="Main title" value={brand.title} onChange={(title) => setBrand({ ...brand, title })} />
             <TextInput label="Subtitle" value={brand.subtitle} onChange={(subtitle) => setBrand({ ...brand, subtitle })} />
@@ -502,7 +504,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
         </aside>
 
         <section ref={previewHostRef} className="min-w-0 flex-1 space-y-4">
-          <div className="control-panel">
+          <div className="control-panel image-data-panel">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold">Editable Data Preview</h2>
@@ -512,7 +514,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
                 {pages.map((_, index) => (
                   <button
                     key={index}
-                    className={`rounded-md px-3 py-2 text-sm font-semibold transition ${currentPage === index ? 'bg-cyan-300 text-slate-950' : 'bg-white/[0.06] text-slate-200 hover:bg-white/10'}`}
+                    className={`rounded-md px-3 py-2 text-sm font-semibold transition ${currentPage === index ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-violet-50'}`}
                     onClick={() => setCurrentPage(index)}
                   >
                     Page {index + 1}
@@ -520,27 +522,27 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
                 ))}
               </div>
             </div>
-            <div className="max-h-[320px] overflow-auto rounded-md border border-white/10">
+            <div className="max-h-[320px] overflow-auto rounded-md border border-slate-200">
               <table className="w-full min-w-[760px] border-collapse text-sm">
-                <thead className="sticky top-0 bg-slate-900">
+                <thead className="sticky top-0 bg-slate-100">
                   <tr>
-                    <th className="w-12 border-b border-white/10 px-2 py-2 text-left text-slate-400">#</th>
+                    <th className="w-12 border-b border-slate-200 px-2 py-2 text-left text-slate-400">#</th>
                     {headers.map((header, index) => (
-                      <th key={index} className={`${hiddenColumns.includes(index) ? 'hidden' : ''} border-b border-white/10 px-2 py-2 text-left`}>
+                      <th key={index} className={`${hiddenColumns.includes(index) ? 'hidden' : ''} border-b border-slate-200 px-2 py-2 text-left`}>
                         {header}
                       </th>
                     ))}
-                    <th className="w-12 border-b border-white/10 px-2 py-2" />
+                    <th className="w-12 border-b border-slate-200 px-2 py-2" />
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((row, rowIndex) => (
-                    <tr key={rowIndex} className="odd:bg-white/[0.03]">
+                    <tr key={rowIndex} className="odd:bg-slate-50/60">
                       <td className="px-2 py-2 text-slate-500">{rowIndex + 1}</td>
                       {headers.map((_, colIndex) => (
                         <td key={colIndex} className={`${hiddenColumns.includes(colIndex) ? 'hidden' : ''} px-2 py-1`}>
                           <input
-                            className="w-full rounded border border-transparent bg-transparent px-2 py-1 text-slate-100 outline-none focus:border-cyan-300/50 focus:bg-white/[0.06]"
+                            className="w-full rounded border border-transparent bg-transparent px-2 py-1 text-slate-900 outline-none focus:border-violet-400 focus:bg-white"
                             value={row[colIndex] ?? ''}
                             onChange={(event) => updateCell(rowIndex, colIndex, event.target.value)}
                           />
@@ -565,7 +567,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
                   <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-400">Page {index + 1}</h3>
                   <span className="text-sm text-slate-500">{exportSize.label}</span>
                 </div>
-                <div className="overflow-hidden rounded-lg border border-white/10 bg-black/30 p-3">
+                <div className="image-card-stage overflow-hidden rounded-lg p-3">
                   <div
                     style={{
                       width: exportSize.width * previewScale,
@@ -596,6 +598,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
             ))}
           </div>
         </section>
+        </div>
       </div>
     </div>
   );
@@ -867,7 +870,7 @@ function SelectInput({ label, value, onChange, children }) {
 
 function Toggle({ label, checked, onChange }) {
   return (
-    <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-semibold text-slate-200">
+    <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
       <span>{label}</span>
       <input className="h-4 w-4 accent-cyan-300" type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
     </label>

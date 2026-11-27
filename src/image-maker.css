@@ -3,9 +3,9 @@
 @font-face { font-family: Kalpurush; src: url("/fonts/kalpurush.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
 
 .image-maker-shell {
-  font-family: Kalpurush, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #f8fafc;
-  background: #050816;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Kalpurush, sans-serif;
+  color: #242238;
+  background: #f5f5fb;
 }
 
 * {
@@ -26,27 +26,27 @@ textarea {
 }
 
 .control-label {
-  @apply text-xs font-semibold uppercase tracking-[0.12em] text-slate-400;
+  @apply text-xs font-semibold uppercase tracking-[0.1em] text-slate-500;
 }
 
 .control-input {
-  @apply w-full rounded-md border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/60 focus:bg-white/[0.09];
+  @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100;
 }
 
 .control-panel {
-  @apply rounded-lg border border-white/10 bg-slate-950/70 p-4 shadow-2xl shadow-black/20 backdrop-blur;
+  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
 }
 
 .icon-button {
-  @apply inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/10 bg-white/[0.06] text-slate-200 transition hover:border-cyan-300/60 hover:bg-cyan-300/10;
+  @apply inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-violet-300 hover:bg-violet-50;
 }
 
 .primary-button {
-  @apply inline-flex items-center justify-center gap-2 rounded-md bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60;
 }
 
 .secondary-button {
-  @apply inline-flex items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.06] px-4 py-2 text-sm font-semibold text-white transition hover:border-amber-300/50 hover:bg-amber-300/10 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-violet-300 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-60;
 }
 
 .hide-scrollbar {
@@ -57,7 +57,36 @@ textarea {
   display: none;
 }
 
-/* Keep the light Result Processor table hover style out of this dark workspace. */
-.image-maker-shell tr:hover td {
+.image-maker-shell article tr:hover td {
   background: transparent;
+}
+.image-maker-shell article { font-family: Kalpurush, serif; }
+
+.image-maker-frame { max-width: 1780px; margin: 0 auto; padding: 28px 24px 48px; }
+.image-maker-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.image-maker-heading-main { display: flex; align-items: center; gap: 14px; }
+.image-maker-logo { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #ede9fe; color: #6d28d9; }
+.image-maker-heading h1 { font-size: 26px; font-weight: 750; letter-spacing: -.6px; }
+.image-maker-heading p { margin: 4px 0 0; color: #64748b; font-size: 14px; }
+.image-maker-studio-label { font-size: 11px; font-weight: 700; letter-spacing: .13em; color: #7c7395; }
+.image-maker-sources { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); align-items: start; gap: 20px; margin-bottom: 24px; }
+.image-file-source h2 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.image-file-source > p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+.image-maker-editor { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); align-items: start; gap: 20px; }
+.image-maker-controls { position: sticky; top: 112px; max-height: calc(100vh - 132px); overflow-y: auto; padding: 0 2px 12px; min-width: 0; }
+.image-maker-shell .control-panel .text-slate-400, .image-maker-shell .control-panel .text-slate-300 { color: #64748b; }
+.image-maker-shell .control-panel .text-cyan-200 { color: #6d28d9; }
+.image-maker-shell .control-panel .text-emerald-300 { color: #15803d; }
+.image-maker-shell .control-panel .text-amber-100 { color: #92400e; }
+.image-maker-shell .control-panel input[type="color"] { background: #fff; border-color: #e2e8f0; }
+.image-card-stage { border: 1px solid #dddbea; background: #eae9f3; }
+@media (max-width: 1100px) {
+  .image-maker-frame { padding: 20px 16px 36px; }
+  .image-maker-sources, .image-maker-editor { grid-template-columns: minmax(240px, 290px) minmax(0, 1fr); gap: 16px; }
+  .image-maker-studio-label { display: none; }
+}
+@media (max-width: 760px) {
+  .image-maker-heading h1 { font-size: 22px; }
+  .image-maker-sources, .image-maker-editor { grid-template-columns: minmax(0, 1fr); }
+  .image-maker-controls { position: static; max-height: none; }
 }
