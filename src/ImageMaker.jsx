@@ -197,7 +197,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
 
   const pages = useMemo(() => chunkRows(rows, Math.max(1, Number(style.rowsPerImage) || 1)), [rows, style.rowsPerImage]);
   const exportSize = sizeOptions[style.exportSize];
-  const previewScale = Math.min(1, Math.max(0.25, (previewWidth - 28) / exportSize.width));
+  const previewScale = Math.min(1, Math.max(0.25, Math.min(760, previewWidth - 28) / exportSize.width));
   const accent = accentOptions[style.accent];
   const selectedHighlightColumns = style.highlightColumns
     ? visibleColumns.filter((_, index) => index === 0 || index === visibleColumns.length - 1).map((col) => col.index)
@@ -373,7 +373,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
 
         </div>
         <div className="image-maker-editor">
-        <aside className="image-maker-controls space-y-4 hide-scrollbar">
+        <aside className="image-maker-controls space-y-4">
           <EditorSection title="Header" icon={<Award size={17} />}>
             <TextInput label="Main title" value={brand.title} onChange={(title) => setBrand({ ...brand, title })} />
             <TextInput label="Subtitle" value={brand.subtitle} onChange={(subtitle) => setBrand({ ...brand, subtitle })} />
@@ -503,7 +503,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
           </div>
         </aside>
 
-        <section ref={previewHostRef} className="min-w-0 flex-1 space-y-4">
+        <section ref={previewHostRef} className="image-maker-preview min-w-0 flex-1 space-y-4">
           <div className="control-panel image-data-panel">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -572,6 +572,7 @@ export default function ImageMaker({ sourceData, exportBaseName='Exam Result', c
                     style={{
                       width: exportSize.width * previewScale,
                       height: exportSize.height * previewScale,
+                      margin: '0 auto',
                     }}
                   >
                     <div style={{width:exportSize.width,height:exportSize.height,transform:`scale(${previewScale})`,transformOrigin:'top left'}}>
