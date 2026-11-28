@@ -11,7 +11,9 @@ const platforms = {
 export default function OnlineImageOutlet({onImport}) {
   const [platform, setPlatform] = useState('chemshifu');
   const [credential, setCredential] = useState('');
-  const [connectionKey, setConnectionKey] = useState('');
+  const [authenticated, setAuthenticated] = useState(false);
+  const [checkingLogin, setCheckingLogin] = useState(true);
+  const [password, setPassword] = useState('');
   const [catalog, setCatalog] = useState(null);
   const [courseId, setCourseId] = useState('');
   const [examId, setExamId] = useState('');
@@ -23,6 +25,34 @@ export default function OnlineImageOutlet({onImport}) {
   const [notice, setNotice] = useState('');
   const requestController = useRef(null);
   useEffect(() => () => requestController.current?.abort(), []);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/outlet-auth', {signal: controller.signal, credentials: 'same-origin'})
+      .then(response => response.json()).then(data => setAuthenticated(data.authenticated === true))
+      .catch(() => {}).finally(() => {if (!controller.signal.aborted) setCheckingLogin(false);});
+    return () => controller.abort();
+  }, []);
+
+  async function login(event) {
+    event.preventDefault(); setBusy('login'); setError('');
+    try {
+      const response = await fetch('/api/outlet-auth', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Login failed.');
+      setAuthenticated(true); setPassword('');
+    } catch (error) {setError(error.message);}
+    finally {setBusy('');}
+  }
+
+  async function logout() {
+    setBusy('logout'); setError('');
+    try {
+      const response = await fetch('/api/outlet-auth', {method: 'DELETE', credentials: 'same-origin'});
+      if (!response.ok) throw new Error('Logout failed. Try again.');
+      setAuthenticated(false); setCredential(''); resetConnection();
+    } catch (error) {setError(error.message);}
+    finally {setBusy('');}
+  }
 
   function resetConnection() {
     setCatalog(null); setCourseId(''); setExamId(''); setResult(null); setError(''); setNotice('');
@@ -34,7 +64,6 @@ export default function OnlineImageOutlet({onImport}) {
     requestController.current = controller;
     const headers = {'Content-Type': 'application/json'};
     if (credential.trim()) headers[platforms[platform].header] = credential.trim();
-    if (connectionKey) headers['x-outlet-key'] = connectionKey;
     const response = await fetch(`/api/${platform}-outlet${query}`, {
       method: body ? 'POST' : 'GET', headers,
       body: body ? JSON.stringify(body) : undefined, signal: controller.signal,
@@ -73,15 +102,19 @@ export default function OnlineImageOutlet({onImport}) {
 
   return <section className="control-panel online-image-outlet" aria-label="Online LMS result import">
     <div className="online-outlet-heading"><div className="online-outlet-title"><span className="online-outlet-icon"><CloudDownload size={22} /></span><div><h2>Import from your LMS</h2><p>Choose an exam and bring its results straight into your design.</p></div></div><span className="online-outlet-status"><span />{catalog ? 'Connected' : 'Ready to connect'}</span></div>
-    <fieldset disabled={!!busy}>
+    {checkingLogin ? <p role="status">Checking saved login…</p> : !authenticated ? <form onSubmit={login}>
+      <label>LMS password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Password দিন" required /></label>
+      <p>একবার login করলে এই browser-এ ১৮০ দিন মনে থাকবে। LMS connection cloud-এ রাখা আছে।</p>
+      <button className="primary-button online-connect-button" disabled={!!busy}>{busy === 'login' ? 'Logging in…' : 'Login'}</button>
+    </form> : <fieldset disabled={!!busy}>
+      <div className="online-connect-row"><small>Login saved on this browser</small><button className="secondary-button" onClick={logout}>Logout</button></div>
       <div className="online-connect-row">
       <div className="online-platforms" role="group" aria-label="LMS platform">{Object.entries(platforms).map(([id, item]) => <button key={id} aria-pressed={platform === id} className={platform === id ? 'online-platform-active' : ''} onClick={() => {setPlatform(id); setCredential(''); resetConnection();}}>{item.name}</button>)}</div>
       <button className="primary-button online-connect-button" onClick={() => connect()}><Link2 size={16} />{busy === 'connect' ? 'Connecting…' : catalog ? 'Refresh connection' : 'Connect & load exams'}</button>
       </div>
-      <details className="online-settings"><summary>Connection settings</summary>
-        <label>ResultFlow connection key<input type="password" autoComplete="off" value={connectionKey} onChange={event => {setConnectionKey(event.target.value); resetConnection();}} placeholder="For server-configured LMS credentials" /></label>
+      <details className="online-settings"><summary>Advanced connection settings</summary>
         <label>{platform === 'chemshifu' ? 'Session cookies' : 'Admin token'}<input type="password" autoComplete="off" value={credential} onChange={event => {setCredential(event.target.value); resetConnection();}} placeholder={platforms[platform].hint} /></label>
-        <small>Use your connection key or paste LMS credentials. Credentials stay in this tab’s memory until reload.</small>
+        <small>Cloud connection is used automatically. Optional credential overrides stay in this tab’s memory until reload.</small>
       </details>
       {catalog && <>
         <p className="online-connected" role="status">Connected{catalog.manager ? ` · ${catalog.manager}` : ''} · {catalog.exams.length} exams</p>
@@ -109,7 +142,7 @@ export default function OnlineImageOutlet({onImport}) {
           setNotice(`Loaded ${result.length} LMS rows into Image Maker.`);
         }}>Load into Image Maker</button>
       </>}
-    </fieldset>
+    </fieldset>}
     {error && <p role="alert" className="online-error">{error}</p>}
     {notice && <p role="status" className="online-connected">{notice}</p>}
   </section>;
