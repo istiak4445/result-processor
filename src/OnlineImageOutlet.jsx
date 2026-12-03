@@ -120,10 +120,11 @@ export default function OnlineImageOutlet({onImport}) {
     try {
       const data = await request('', {examId: exam.id, format: selectedFormat, ...(exam.kind ? {kind: exam.kind} : {})}, fresh);
       if (version !== operation.current) return;
-      if (!data.rows?.length) throw new Error('This exam has no result rows yet.');
+      if (!data.rows?.length) throw new Error(data.excludedUnmatched ? `ওয়েবসাইটে নাম পাওয়া যায়নি—${data.excludedUnmatched}টি OMR entry বাদ দেওয়া হয়েছে।` : 'This exam has no result rows yet.');
       setResult(data.rows);
       const chosen = data.rows.some(row => row.roll) ? 'roll' : data.rows.some(row => row.studentId) ? 'studentId' : 'phone';
       setIdentifier(chosen); loadRows(data.rows, chosen, exam, sourceCatalog, selectedCourse);
+      if (data.excludedUnmatched) setNotice(`Loaded ${data.rows.length} LMS rows · ওয়েবসাইটে নাম নেই এমন ${data.excludedUnmatched}টি entry বাদ।`);
     } catch (error) { if (version === operation.current && error.name !== 'AbortError') setError(error.message); }
     finally { if (version === operation.current) setBusy(''); }
   }
